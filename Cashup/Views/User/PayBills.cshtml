@@ -1,0 +1,908 @@
+﻿@{
+    ViewData["Title"] = "Pay Bills";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --gold: #fbbf24;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%), radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08) 0%, transparent 30%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+            .loading-screen.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+        .loading-logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .loading-logo {
+            width: 140px;
+            height: 140px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: logoFloat 2.5s ease-in-out infinite;
+            background: linear-gradient(135deg, var(--info), #0891b2);
+            border-radius: 50%;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(6, 182, 212, 0.6), 0 0 100px rgba(6, 182, 212, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .loading-logo i {
+                font-size: 4rem;
+                color: white;
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+                animation: walletPulse 1.5s ease-in-out infinite;
+            }
+
+        .loading-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid transparent;
+            animation: rotate 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+            .loading-ring:nth-child(1) {
+                width: 180px;
+                height: 180px;
+                border-top-color: var(--info);
+                border-right-color: #0891b2;
+            }
+
+            .loading-ring:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                animation-duration: 2.5s;
+                animation-direction: reverse;
+                border-top-color: var(--accent);
+                border-right-color: var(--primary);
+            }
+
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 0.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-subtext {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, var(--info), #0891b2);
+            border-radius: 50%;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+            .loading-dot:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            .loading-dot:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+        /* Animations */
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0px);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) translateY(-12px);
+            }
+        }
+
+        @@keyframes walletPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        @@keyframes rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @@keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: floatParticle 25s infinite linear;
+        }
+
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-1000px) translateX(400px) rotate(360deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.5;
+            animation: floatOrb 20s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.4), rgba(6, 182, 212, 0) 70%);
+            top: -300px;
+            left: -300px;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.3), rgba(236, 72, 153, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+        }
+
+        .orb3 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(80px, -80px) scale(1.08);
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideInDown 0.6s ease-out 0.5s backwards;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--info), #0891b2, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+            .page-title i {
+                background: linear-gradient(135deg, var(--info), #0891b2);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                animation: iconFloat 3s ease-in-out infinite;
+            }
+
+        @@keyframes iconFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Bills Grid */
+        .bills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Bill Card */
+        .bill-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 2.5rem;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+            .bill-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                transition: left 0.6s ease;
+            }
+
+            .bill-card:hover::before {
+                left: 100%;
+            }
+
+            .bill-card:hover {
+                transform: translateY(-15px) scale(1.03);
+                box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+                border-color: rgba(255, 255, 255, 0.3);
+            }
+
+            .bill-card:active {
+                transform: translateY(-12px) scale(1.01);
+            }
+
+        /* Bill Icon Container */
+        .bill-icon-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.4s ease;
+        }
+
+        .bill-card:hover .bill-icon-container {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .bill-icon-container::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: inherit;
+            filter: blur(10px);
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        .bill-icon {
+            font-size: 4rem;
+            color: white;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes iconPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Bill Type Colors */
+        .bill-card.electricity .bill-icon-container {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 179, 8, 0.25));
+            border: 3px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .bill-card.gas .bill-icon-container {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.25));
+            border: 3px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .bill-card.water .bill-icon-container {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(79, 70, 229, 0.25));
+            border: 3px solid rgba(99, 102, 241, 0.4);
+        }
+
+        .bill-card.internet .bill-icon-container {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(8, 145, 178, 0.25));
+            border: 3px solid rgba(6, 182, 212, 0.4);
+        }
+
+        .bill-card.telephone .bill-icon-container {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(124, 58, 237, 0.25));
+            border: 3px solid rgba(139, 92, 246, 0.4);
+        }
+
+        /* Bill Title */
+        .bill-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .bill-card:hover .bill-title {
+            transform: translateY(-5px);
+        }
+
+        /* Bill Description */
+        .bill-description {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Bill Button */
+        .bill-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .bill-card:hover .bill-button {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        /* Card Animation Delays */
+        .bill-card:nth-child(1) {
+            animation: scaleIn 0.6s ease-out 0.6s backwards;
+        }
+
+        .bill-card:nth-child(2) {
+            animation: scaleIn 0.6s ease-out 0.7s backwards;
+        }
+
+        .bill-card:nth-child(3) {
+            animation: scaleIn 0.6s ease-out 0.8s backwards;
+        }
+
+        .bill-card:nth-child(4) {
+            animation: scaleIn 0.6s ease-out 0.9s backwards;
+        }
+
+        .bill-card:nth-child(5) {
+            animation: scaleIn 0.6s ease-out 1s backwards;
+        }
+
+        /* Info Section */
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideInUp 0.6s ease-out 1.1s backwards;
+        }
+
+        .info-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .info-title i {
+                color: var(--info);
+            }
+
+        .info-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            list-style: none;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+            .info-item:hover {
+                background: rgba(255, 255, 255, 0.06);
+                transform: translateX(5px);
+            }
+
+            .info-item i {
+                color: var(--success);
+                font-size: 1.2rem;
+            }
+
+            .info-item span {
+                color: rgba(255, 255, 255, 0.8);
+                font-size: 0.95rem;
+            }
+
+        /* Notification Toast */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+            z-index: 10002;
+            transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.26, 0.64, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+            .toast-notification.show {
+                transform: translateX(0);
+            }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            body {
+                padding: 1.5rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .page-subtitle {
+                font-size: 1rem;
+            }
+
+            .bills-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .bill-icon-container {
+                width: 100px;
+                height: 100px;
+            }
+
+            .bill-icon {
+                font-size: 3rem;
+            }
+
+            .info-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            .bill-card {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">
+                <i class="bi bi-receipt"></i>
+            </div>
+        </div>
+        <div class="loading-text">Loading Bill Payment</div>
+        <div class="loading-subtext">Just a moment...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-receipt-cutoff"></i>
+                Pay Your Bills
+            </h1>
+            <p class="page-subtitle">Select a bill type to continue with payment</p>
+        </div>
+
+        <!-- Bills Grid -->
+        <div class="bills-grid">
+            @{
+                var bills = new[] {
+                        new { Type = "Electricity", Icon = "bi-lightning-charge-fill", Color = "warning", Class = "electricity", Description = "Pay your electricity bills instantly" },
+                        new { Type = "Gas", Icon = "bi-fire", Color = "danger", Class = "gas", Description = "Quick gas bill payment service" },
+                        new { Type = "Water", Icon = "bi-droplet-fill", Color = "primary", Class = "water", Description = "Pay water bills without hassle" },
+                        new { Type = "Internet", Icon = "bi-router-fill", Color = "info", Class = "internet", Description = "Internet bill payment made easy" },
+                        new { Type = "Telephone", Icon = "bi-telephone-fill", Color = "secondary", Class = "telephone", Description = "Settle your phone bills quickly" }
+                        };
+            }
+
+            @foreach (var bill in bills)
+            {
+                <a asp-action="PayBillForm" asp-route-type="@bill.Type" class="bill-card @bill.Class">
+                    <div class="bill-icon-container">
+                        <i class="bi @bill.Icon bill-icon"></i>
+                    </div>
+                    <h3 class="bill-title">@bill.Type</h3>
+                    <p class="bill-description">@bill.Description</p>
+                    <div class="bill-button">
+                        <span>Pay Now</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+                </a>
+            }
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <h3 class="info-title">
+                <i class="bi bi-shield-check-fill"></i>
+                Why Choose Us?
+            </h3>
+            <ul class="info-list">
+                <li class="info-item">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    <span>Instant payment processing</span>
+                </li>
+                <li class="info-item">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Secure & encrypted transactions</span>
+                </li>
+                <li class="info-item">
+                    <i class="bi bi-clock-history"></i>
+                    <span>24/7 bill payment service</span>
+                </li>
+                <li class="info-item">
+                    <i class="bi bi-receipt"></i>
+                    <span>Instant payment receipts</span>
+                </li>
+                <li class="info-item">
+                    <i class="bi bi-phone-fill"></i>
+                    <span>Customer support available</span>
+                </li>
+                <li class="info-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>No hidden charges</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                const duration = Math.random() * 25 + 20;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.4 + 0.1;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${message}`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Play sound
+        function playSound(frequency = 800, duration = 0.2) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                playSound(900, 0.3);
+
+                setTimeout(() => {
+                    showNotification('Select a bill type to continue');
+                }, 500);
+            }, 1500);
+
+            // Add click sound to bill cards
+            document.querySelectorAll('.bill-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    playSound(1000, 0.2);
+
+                    // Add loading screen before navigation
+                    setTimeout(() => {
+                        document.getElementById('loadingScreen').classList.remove('hidden');
+                    }, 100);
+                });
+
+                // Hover sound
+                card.addEventListener('mouseenter', function() {
+                    playSound(700, 0.1);
+                });
+            });
+
+            // Add hover sound to info items
+            document.querySelectorAll('.info-item').forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    playSound(600, 0.08);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1072 @@
+﻿@model List<Cashup.Models.Transaction>
+@{
+    ViewData["Title"] = "Global Transactions";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --gold: #fbbf24;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --dark: #0a0a1a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%), radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08) 0%, transparent 30%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+            .loading-screen.hidden {
+                opacity: 0;
+                visibility: hidden;
+            }
+
+        .loading-logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .loading-logo {
+            width: 140px;
+            height: 140px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: logoFloat 3s ease-in-out infinite;
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 15px 50px rgba(99, 102, 241, 0.8);
+        }
+
+            .loading-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.2));
+                border-radius: 12px;
+            }
+
+        .loading-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #6366f1;
+            border-right-color: #8b5cf6;
+            animation: rotate 1.5s linear infinite;
+        }
+
+            .loading-ring:nth-child(1) {
+                width: 180px;
+                height: 180px;
+            }
+
+            .loading-ring:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                animation-duration: 2s;
+                animation-direction: reverse;
+                border-top-color: #ec4899;
+                border-right-color: #fbbf24;
+            }
+
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 1rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+            .loading-dot:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .loading-dot:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0px);
+            }
+            50% {
+                transform: translate(-50%, -50%) translateY(-15px);
+            }
+        }
+
+        @@keyframes rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        @@keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* Animated Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatParticle 20s infinite linear;
+        }
+
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-1000px) translateX(500px) rotate(720deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: floatOrb 25s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.8), rgba(99, 102, 241, 0) 70%);
+            top: -300px;
+            left: -300px;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.7), rgba(236, 72, 153, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            50% {
+                transform: translate(100px, -100px) scale(1.1);
+            }
+        }
+
+        /* Container */
+        .transactions-container {
+            position: relative;
+            z-index: 1;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            animation: slideInDown 0.6s ease-out;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title-section {
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--gold), #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .back-btn, .export-btn {
+            padding: 0.8rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+            .back-btn:hover {
+                background: rgba(255, 255, 255, 0.15);
+                border-color: rgba(255, 255, 255, 0.4);
+                transform: translateX(-5px);
+                color: white;
+            }
+
+        .export-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--primary);
+        }
+
+            .export-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+            }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease-out 0.2s backwards;
+        }
+
+        .stat-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+        }
+
+            .stat-box:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+                border-color: rgba(255, 255, 255, 0.3);
+            }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--gold), #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Search & Filter Bar */
+        .filter-bar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.3s backwards;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+            .search-input:focus {
+                outline: none;
+                border-color: var(--primary);
+                background: rgba(255, 255, 255, 0.08);
+            }
+
+            .search-input::placeholder {
+                color: rgba(255, 255, 255, 0.4);
+            }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .filter-select {
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: var(--primary);
+                background: rgba(255, 255, 255, 0.08);
+            }
+
+            .filter-select option {
+                background: #1a1a2e;
+                color: white;
+            }
+
+        /* Transaction Cards */
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            animation: fadeInUp 0.6s ease-out 0.4s backwards;
+        }
+
+        .transaction-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+            .transaction-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.1), transparent 70%);
+                opacity: 0;
+                transition: opacity 0.4s;
+            }
+
+            .transaction-card:hover::before {
+                opacity: 1;
+            }
+
+            .transaction-card:hover {
+                transform: translateX(10px) scale(1.01);
+                box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+                border-color: rgba(255, 255, 255, 0.3);
+            }
+
+        /* Transaction Icon */
+        .transaction-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .transaction-icon::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                animation: shine 3s infinite linear;
+            }
+
+        @@keyframes shine {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .icon-transfer {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(79, 70, 229, 0.2));
+            color: var(--primary);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .icon-bill {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.2));
+            color: var(--warning);
+            border: 2px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .icon-deposit {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            color: var(--success);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .icon-withdrawal {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: var(--danger);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Transaction Info */
+        .transaction-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            min-width: 0;
+        }
+
+        .transaction-id {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+
+        .transaction-parties {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .transaction-from, .transaction-to {
+            font-weight: 600;
+        }
+
+        .transaction-arrow {
+            color: var(--primary);
+        }
+
+        /* Transaction Type Badge */
+        .transaction-type {
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .type-transfer {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .type-billpayment {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .type-deposit {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .type-withdrawal {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Transaction Amount */
+        .transaction-amount {
+            font-size: 1.3rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--gold), #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+        }
+
+        /* Transaction Date */
+        .transaction-date {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            white-space: nowrap;
+        }
+
+        .transaction-date-day {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 25px;
+            padding: 4rem 2rem;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .empty-state-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+            color: var(--primary);
+        }
+
+        .empty-state-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .empty-state-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @@media (max-width: 1024px) {
+            .transaction-card {
+                grid-template-columns: auto 1fr;
+                gap: 1rem;
+            }
+
+            .transaction-type,
+            .transaction-date {
+                grid-column: 2;
+                justify-self: start;
+            }
+
+            .transaction-amount {
+                grid-column: 2;
+                justify-self: end;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .transaction-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .transaction-icon {
+                margin: 0 auto;
+            }
+
+            .transaction-info {
+                align-items: center;
+            }
+
+            .transaction-parties {
+                flex-direction: column;
+                gap: 0.2rem;
+            }
+
+            .transaction-arrow {
+                transform: rotate(90deg);
+            }
+
+            .transaction-amount,
+            .transaction-type,
+            .transaction-date {
+                justify-self: center;
+            }
+
+            .transaction-date {
+                align-items: center;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .search-box,
+            .filter-select {
+                width: 100%;
+            }
+        }
+
+        @@keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" alt="UHS Logo" style="display: none;">
+            </div>
+        </div>
+        <div class="loading-text">Loading Transactions...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <!-- Animated Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="transactions-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title-section">
+                <h1 class="page-title">Transaction History</h1>
+                <p class="page-subtitle">View and manage all platform transactions</p>
+            </div>
+            <div class="header-actions">
+                <button class="export-btn" onclick="exportTransactions()">
+                    <i class="bi bi-download"></i> Export CSV
+                </button>
+                <a asp-action="Index" class="back-btn">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-box">
+                <div class="stat-label">
+                    <i class="bi bi-list-check"></i> Total Transactions
+                </div>
+                <div class="stat-value" id="totalCount">@Model.Count</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">
+                    <i class="bi bi-cash-stack"></i> Total Volume
+                </div>
+                <div class="stat-value">Rs. @Model.Sum(t => t.Amount).ToString("N0")</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">
+                    <i class="bi bi-graph-up-arrow"></i> Average Amount
+                </div>
+                <div class="stat-value">Rs. @(Model.Count > 0 ? (Model.Sum(t => t.Amount) / Model.Count).ToString("N0") : "0")</div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+            <div class="search-box">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search by name, ID, or amount..." onkeyup="filterTransactions()">
+            </div>
+            <select class="filter-select" id="typeFilter" onchange="filterTransactions()">
+                <option value="">All Types</option>
+                <option value="Transfer">Transfer</option>
+                <option value="BillPayment">Bill Payment</option>
+                <option value="Deposit">Deposit</option>
+                <option value="Withdrawal">Withdrawal</option>
+            </select>
+            <select class="filter-select" id="sortFilter" onchange="sortTransactions()">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+            </select>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <h2 class="empty-state-title">No Transactions Found</h2>
+                <p class="empty-state-text">There are no transactions in the system yet.</p>
+            </div>
+        }
+        else
+        {
+            <!-- Transactions List -->
+            <div class="transactions-list" id="transactionsList">
+                @foreach (var t in Model.OrderByDescending(x => x.Date))
+                {
+                    var iconClass = "icon-transfer";
+                    var iconName = "arrow-left-right";
+                    var typeClass = "type-transfer";
+
+                    if (t.TransactionType == "BillPayment")
+                    {
+                        iconClass = "icon-bill";
+                        iconName = "receipt";
+                        typeClass = "type-billpayment";
+                    }
+                    else if (t.TransactionType == "Deposit")
+                    {
+                        iconClass = "icon-deposit";
+                        iconName = "arrow-down-circle";
+                        typeClass = "type-deposit";
+                    }
+                    else if (t.TransactionType == "Withdrawal")
+                    {
+                        iconClass = "icon-withdrawal";
+                        iconName = "arrow-up-circle";
+                        typeClass = "type-withdrawal";
+                    }
+
+                    <div class="transaction-card" data-type="@t.TransactionType" data-amount="@t.Amount" data-date="@t.Date.Ticks">
+                        <!-- Transaction Icon -->
+                        <div class="transaction-icon @iconClass">
+                            <i class="bi bi-@iconName"></i>
+                        </div>
+
+                        <!-- Transaction Info -->
+                        <div class="transaction-info">
+                            <div class="transaction-id">#@t.Id</div>
+                            <div class="transaction-parties">
+                                <span class="transaction-from">@(t.Sender?.FullName ?? "System")</span>
+                                <i class="bi bi-arrow-right transaction-arrow"></i>
+                                <span class="transaction-to">@(t.Receiver?.FullName ?? "Bill/System")</span>
+                            </div>
+                        </div>
+
+                        <!-- Transaction Type -->
+                        <div class="transaction-type @typeClass">
+                            @t.TransactionType
+                        </div>
+
+                        <!-- Transaction Amount -->
+                        <div class="transaction-amount">
+                            Rs. @t.Amount.ToString("N0")
+                        </div>
+
+                        <!-- Transaction Date -->
+                        <div class="transaction-date">
+                            <span class="transaction-date-day">@t.Date.ToString("dd MMM")</span>
+                            <span>@t.Date.ToString("HH:mm")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <script>
+        // Logo Configuration
+        const UHS_LOGO_BASE64 = "data:image/png;base64,YOUR_BASE64_DATA_HERE";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('img[alt="UHS Logo"]').forEach(img => {
+                if (UHS_LOGO_BASE64 !== "data:image/png;base64,YOUR_BASE64_DATA_HERE") {
+                    img.src = UHS_LOGO_BASE64;
+                    img.style.display = 'block';
+                }
+            });
+
+            createParticles();
+            hideLoadingScreen();
+        });
+
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const size = Math.random() * 4 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                const duration = Math.random() * 30 + 20;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.5 + 0.1;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Hide loading screen
+        function hideLoadingScreen() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1000);
+        }
+
+        // Filter transactions - FIXED VERSION
+        function filterTransactions() {
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const typeValue = document.getElementById('typeFilter').value;
+            const cards = document.querySelectorAll('.transaction-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const type = card.dataset.type;
+                
+                // Also search in transaction type separately to handle "bill" matching "BillPayment"
+                const typeText = type.toLowerCase();
+
+                const matchesSearch = text.includes(searchValue) || typeText.includes(searchValue);
+                const matchesType = !typeValue || type === typeValue;
+
+                if (matchesSearch && matchesType) {
+                    card.style.display = 'grid';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('totalCount').textContent = visibleCount;
+        }
+
+        // Sort transactions
+        function sortTransactions() {
+            const sortValue = document.getElementById('sortFilter').value;
+            const container = document.getElementById('transactionsList');
+            const cards = Array.from(container.querySelectorAll('.transaction-card'));
+
+            cards.sort((a, b) => {
+                switch(sortValue) {
+                    case 'date-desc':
+                        return parseInt(b.dataset.date) - parseInt(a.dataset.date);
+                    case 'date-asc':
+                        return parseInt(a.dataset.date) - parseInt(b.dataset.date);
+                    case 'amount-desc':
+                        return parseFloat(b.dataset.amount) - parseFloat(a.dataset.amount);
+                    case 'amount-asc':
+                        return parseFloat(a.dataset.amount) - parseFloat(b.dataset.amount);
+                    default:
+                        return 0;
+                }
+            });
+
+            cards.forEach(card => container.appendChild(card));
+        }
+
+        // Export transactions
+        function exportTransactions() {
+            const cards = document.querySelectorAll('.transaction-card:not([style*="display: none"])');
+            let csv = 'ID,From,To,Type,Amount,Date\n';
+
+            cards.forEach(card => {
+                const id = card.querySelector('.transaction-id').textContent;
+                const from = card.querySelector('.transaction-from').textContent;
+                const to = card.querySelector('.transaction-to').textContent;
+                const type = card.querySelector('.transaction-type').textContent.trim();
+                const amount = card.querySelector('.transaction-amount').textContent.replace('Rs. ', '').replace(/,/g, '');
+                const date = card.querySelector('.transaction-date').textContent.trim();
+
+                csv += `${id},"${from}","${to}","${type}",${amount},"${date}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `transactions_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            // Show success notification
+            alert('Transactions exported successfully!');
+        }
+    </script>
+</body>
+</html>

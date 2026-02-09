@@ -1,0 +1,1229 @@
+﻿@{
+    ViewData["Title"] = "Get Loan";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --gold: #fbbf24;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --info: #06b6d4;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(220, 38, 38, 0.1) 0%, transparent 20%), radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.08) 0%, transparent 30%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+            .loading-screen.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+        .loading-logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .loading-logo {
+            width: 140px;
+            height: 140px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: logoFloat 2.5s ease-in-out infinite;
+            background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+            border-radius: 50%;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(239, 68, 68, 0.6), 0 0 100px rgba(239, 68, 68, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .loading-logo i {
+                font-size: 4rem;
+                color: white;
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+                animation: bankPulse 1.5s ease-in-out infinite;
+            }
+
+        .loading-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid transparent;
+            animation: rotate 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+            .loading-ring:nth-child(1) {
+                width: 180px;
+                height: 180px;
+                border-top-color: var(--danger);
+                border-right-color: var(--danger-dark);
+            }
+
+            .loading-ring:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                animation-duration: 2.5s;
+                animation-direction: reverse;
+                border-top-color: #dc2626;
+                border-right-color: #b91c1c;
+            }
+
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 0.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-subtext {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+            border-radius: 50%;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+            .loading-dot:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            .loading-dot:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+        /* Animations */
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0px);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) translateY(-12px);
+            }
+        }
+
+        @@keyframes bankPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        @@keyframes rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @@keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: floatParticle 25s infinite linear;
+        }
+
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-1000px) translateX(400px) rotate(360deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.5;
+            animation: floatOrb 20s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.4), rgba(239, 68, 68, 0) 70%);
+            top: -300px;
+            left: -300px;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.3), rgba(220, 38, 38, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(80px, -80px) scale(1.08);
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            width: 100%;
+            opacity: 0;
+            animation: slideInUp 0.8s ease-out 0.3s forwards;
+        }
+
+        /* Loan Card */
+        .loan-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+            .loan-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 35px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+            }
+
+        /* Card Header */
+        .card-header {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .card-header::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                animation: headerShine 4s infinite linear;
+            }
+
+        @@keyframes headerShine {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .header-icon {
+            width: 110px;
+            height: 110px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            animation: iconPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s backwards;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .header-icon i {
+                font-size: 3.5rem;
+                color: white;
+                filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            }
+
+        @@keyframes iconPop {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.12) rotate(10deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .card-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.6s ease-out 1s backwards;
+        }
+
+        .card-subtitle {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1rem;
+            font-weight: 500;
+            animation: fadeIn 0.6s ease-out 1.1s backwards;
+        }
+
+        /* Form Container */
+        .form-container {
+            padding: 2.5rem;
+        }
+
+        /* Warning Alert */
+        .warning-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            animation: fadeIn 0.6s ease-out 1.2s backwards;
+        }
+
+            .warning-alert i {
+                font-size: 1.8rem;
+                color: var(--danger);
+                flex-shrink: 0;
+                animation: pulse 2s ease-in-out infinite;
+            }
+
+        .warning-content {
+            flex: 1;
+        }
+
+        .warning-title {
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 0.3rem;
+            font-size: 1rem;
+        }
+
+        .warning-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Error Alert */
+        .error-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.15));
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            animation: shake 0.5s ease-in-out;
+        }
+
+            .error-alert i {
+                font-size: 1.5rem;
+            }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+            .form-group:nth-child(1) {
+                animation-delay: 1.3s;
+            }
+
+        .form-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+            .form-label i {
+                color: var(--danger);
+                font-size: 1.1rem;
+            }
+
+        .required {
+            color: var(--danger);
+            margin-left: 0.2rem;
+        }
+
+        /* Input Wrapper */
+        .input-wrapper {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Poppins', sans-serif;
+            pointer-events: none;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1.5rem 1.5rem 1.5rem 4rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            color: white;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            outline: none;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+        }
+
+            .form-input::placeholder {
+                color: rgba(255, 255, 255, 0.3);
+            }
+
+            .form-input:focus {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: var(--danger);
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+                transform: translateY(-2px);
+            }
+
+            .form-input.error {
+                border-color: var(--danger);
+                animation: shake 0.3s ease-in-out;
+            }
+
+            .form-input.success {
+                border-color: var(--success);
+            }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+            .helper-text i {
+                font-size: 0.75rem;
+            }
+
+        /* Loan Summary */
+        .loan-summary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            display: none;
+            animation: fadeIn 0.6s ease-out 1.4s backwards;
+        }
+
+            .loan-summary.show {
+                display: block;
+                animation: slideInUp 0.4s ease-out;
+            }
+
+        .summary-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .summary-title i {
+                color: var(--danger);
+            }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+            .summary-item:last-child {
+                border-bottom: none;
+                padding-top: 1.2rem;
+                margin-top: 0.5rem;
+                border-top: 2px solid rgba(239, 68, 68, 0.3);
+            }
+
+        .summary-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .summary-label i {
+                font-size: 0.9rem;
+            }
+
+        .summary-value {
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+            .summary-value.highlight {
+                font-size: 1.5rem;
+                background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+        /* Loan Terms */
+        .loan-terms {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease-out 1.5s backwards;
+        }
+
+        .terms-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .terms-title i {
+                color: var(--warning);
+            }
+
+        .terms-list {
+            list-style: none;
+        }
+
+        .terms-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 0.6rem 0;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+            .terms-item i {
+                color: var(--success);
+                font-size: 0.8rem;
+                margin-top: 0.2rem;
+                flex-shrink: 0;
+            }
+
+        /* Submit Button */
+        .submit-button {
+            width: 100%;
+            padding: 1.4rem;
+            background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+            border: none;
+            border-radius: 18px;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+            font-family: 'Poppins', sans-serif;
+            animation: fadeIn 0.6s ease-out 1.6s backwards;
+        }
+
+            .submit-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .submit-button:hover::before {
+                left: 100%;
+            }
+
+            .submit-button:hover:not(:disabled) {
+                transform: translateY(-3px);
+                box-shadow: 0 15px 40px rgba(239, 68, 68, 0.6);
+            }
+
+            .submit-button:active:not(:disabled) {
+                transform: translateY(-1px);
+            }
+
+            .submit-button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .button-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .button-spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .submit-button.loading .button-spinner {
+            display: block;
+        }
+
+        .submit-button.loading .button-text {
+            display: none;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Cancel Link */
+        .cancel-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            animation: fadeIn 0.6s ease-out 1.7s backwards;
+        }
+
+            .cancel-link a {
+                color: rgba(255, 255, 255, 0.6);
+                text-decoration: none;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+                .cancel-link a:hover {
+                    color: var(--danger);
+                }
+
+        /* Notification Toast */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+            z-index: 10002;
+            transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.26, 0.64, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+            .toast-notification.show {
+                transform: translateX(0);
+            }
+
+            .toast-notification.error {
+                background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+                box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
+            }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .card-title {
+                font-size: 1.8rem;
+            }
+
+            .form-container {
+                padding: 2rem;
+            }
+
+            .form-input {
+                font-size: 1.5rem;
+                padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+            }
+
+            .currency-symbol {
+                font-size: 1.5rem;
+                left: 1rem;
+            }
+
+            .submit-button {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">
+                <i class="bi bi-bank2"></i>
+            </div>
+        </div>
+        <div class="loading-text">Loading Loan Request</div>
+        <div class="loading-subtext">Please wait...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="loan-card">
+            <!-- Card Header -->
+            <div class="card-header">
+                <div class="header-icon">
+                    <i class="bi bi-bank2"></i>
+                </div>
+                <h2 class="card-title">Loan Request</h2>
+                <p class="card-subtitle">Get instant financial assistance</p>
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <!-- Warning Alert -->
+                <div class="warning-alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div class="warning-content">
+                        <div class="warning-title">Important Notice</div>
+                        <div class="warning-text">All loan requests are subject to admin approval. Please ensure you can meet the repayment terms before applying.</div>
+                    </div>
+                </div>
+
+                <!-- Error Alert -->
+                @if (ViewBag.Error != null)
+                {
+                    <div class="error-alert">
+                        <i class="bi bi-x-circle-fill"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+
+                <form id="loanForm" asp-action="RequestLoan" method="post">
+                    <!-- Loan Amount -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-cash-stack"></i>
+                            Loan Amount Required
+                            <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">Rs</span>
+                            <input type="number"
+                                   name="amount"
+                                   id="loanAmount"
+                                   class="form-input"
+                                   placeholder="50,000"
+                                   min="1000"
+                                   max="1000000"
+                                   step="1000"
+                                   required />
+                        </div>
+                        <div class="helper-text">
+                            <i class="bi bi-info-circle"></i>
+                            Minimum: Rs. 1,000 | Maximum: Rs. 1,000,000
+                        </div>
+                    </div>
+
+                    <!-- Loan Summary -->
+                    <div class="loan-summary" id="loanSummary">
+                        <div class="summary-title">
+                            <i class="bi bi-calculator"></i>
+                            Loan Calculation
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-cash"></i>
+                                Principal Amount:
+                            </span>
+                            <span class="summary-value" id="principalAmount">Rs. 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-percent"></i>
+                                Interest Rate (5%):
+                            </span>
+                            <span class="summary-value" id="interestAmount">Rs. 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-calendar-check"></i>
+                                Repayment Period:
+                            </span>
+                            <span class="summary-value">6 Months</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-arrow-return-right"></i>
+                                Total Repayment:
+                            </span>
+                            <span class="summary-value highlight" id="totalRepayment">Rs. 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Loan Terms -->
+                    <div class="loan-terms">
+                        <div class="terms-title">
+                            <i class="bi bi-file-text"></i>
+                            Loan Terms & Conditions
+                        </div>
+                        <ul class="terms-list">
+                            <li class="terms-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Interest rate of 5% per annum applies to all loans</span>
+                            </li>
+                            <li class="terms-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Standard repayment period is 6 months</span>
+                            </li>
+                            <li class="terms-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Loan approval depends on admin review</span>
+                            </li>
+                            <li class="terms-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Early repayment is allowed without penalties</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-button" id="submitBtn">
+                        <div class="button-content">
+                            <div class="button-spinner"></div>
+                            <span class="button-text">
+                                <i class="bi bi-send-check-fill"></i>
+                                Submit Loan Request
+                            </span>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- Cancel Link -->
+                <div class="cancel-link">
+                    <a asp-action="Index">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel & Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 25;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                const duration = Math.random() * 25 + 20;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.4 + 0.1;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Show notification
+        function showNotification(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification' + (isError ? ' error' : '');
+            toast.innerHTML = `<i class="bi bi-${isError ? 'x' : 'check'}-circle-fill"></i> ${message}`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Play sound - Only for important actions
+        function playSound(type = 'success') {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                if (type === 'success') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else if (type === 'error') {
+                    oscillator.frequency.value = 200;
+                    oscillator.type = 'sawtooth';
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else if (type === 'input') {
+                    oscillator.frequency.value = 600;
+                    gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                }
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return 'Rs. ' + parseFloat(amount).toLocaleString('en-PK', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        // Calculate loan details
+        function calculateLoan(principal) {
+            const interestRate = 0.05; // 5%
+            const interest = principal * interestRate;
+            const total = principal + interest;
+
+            return {
+                principal: principal,
+                interest: interest,
+                total: total
+            };
+        }
+
+        // Update loan summary
+        function updateLoanSummary() {
+            const amount = parseFloat(document.getElementById('loanAmount').value);
+
+            if (amount && amount >= 1000 && amount <= 1000000) {
+                const loan = calculateLoan(amount);
+
+                document.getElementById('principalAmount').textContent = formatCurrency(loan.principal);
+                document.getElementById('interestAmount').textContent = formatCurrency(loan.interest);
+                document.getElementById('totalRepayment').textContent = formatCurrency(loan.total);
+                document.getElementById('loanSummary').classList.add('show');
+
+                return true;
+            } else {
+                document.getElementById('loanSummary').classList.remove('show');
+                return false;
+            }
+        }
+
+        // Validate loan amount
+        function validateLoanAmount() {
+            const input = document.getElementById('loanAmount');
+            const value = parseFloat(input.value);
+
+            if (!value) {
+                return false;
+            }
+
+            if (value < 1000) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                showNotification('Minimum loan amount is Rs. 1,000', true);
+                playSound('error');
+                return false;
+            }
+
+            if (value > 1000000) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                showNotification('Maximum loan amount is Rs. 1,000,000', true);
+                playSound('error');
+                return false;
+            }
+
+            input.classList.remove('error');
+            input.classList.add('success');
+            return true;
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                playSound('success');
+            }, 1500);
+
+            const loanInput = document.getElementById('loanAmount');
+
+            // Input event - Update summary (no sound)
+            loanInput.addEventListener('input', () => {
+                updateLoanSummary();
+            });
+
+            // Focus event - Play sound only when user starts typing
+            loanInput.addEventListener('focus', () => {
+                playSound('input');
+            });
+
+            // Blur event - Validate (with sound if error)
+            loanInput.addEventListener('blur', () => {
+                if (loanInput.value) {
+                    validateLoanAmount();
+                }
+            });
+
+            // Form submission
+            document.getElementById('loanForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (!validateLoanAmount()) {
+                    return;
+                }
+
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+
+                playSound('success');
+                showNotification('Submitting your loan request...');
+
+                // Submit the form after delay
+                setTimeout(() => {
+                    this.submit();
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

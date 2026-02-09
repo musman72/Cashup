@@ -1,0 +1,52 @@
+﻿@model List<Cashup.Models.User>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">All Registered Users</h4>
+        <span class="badge bg-primary">Total: @Model.Count</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@user.FullName</td>
+                        <td>@user.PhoneNumber</td>
+                        <td class="text-accent">Rs. @user.Balance.ToString("N0")</td>
+                        <td>
+                            @if (user.IsBlocked)
+                            {
+                                <span class="badge bg-danger">Blocked</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="ToggleBlock" method="post">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button class="btn btn-sm @(user.IsBlocked ? "btn-success" : "btn-outline-danger") fw-bold">
+                                    @(user.IsBlocked ? "Unblock" : "Block")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

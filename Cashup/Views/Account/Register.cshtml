@@ -1,0 +1,512 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Register";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewData["Title"] - CashUp</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .auth-container { position: relative; z-index: 10; width: 100%; max-width: 650px; }
+        .logo-section { text-align: center; margin-bottom: 2rem; }
+        .logo-icon {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        .logo-icon i { font-size: 2.5rem; color: white; }
+        .logo-title { font-size: 2.5rem; font-weight: 900; color: white; margin-bottom: 0.5rem; font-family: 'Poppins', sans-serif; }
+        .logo-subtitle { font-size: 1.1rem; color: rgba(255, 255, 255, 0.7); }
+        .auth-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(40px);
+            border-radius: 30px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .step-indicator { display: flex; justify-content: space-between; margin-bottom: 2rem; }
+        .step { flex: 1; text-align: center; }
+        .step-circle {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+        }
+        .step.completed .step-circle { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .step-label { font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+        .form-step { display: none; }
+        .form-step.active { display: block; }
+        .alert {
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .alert-error { background: rgba(220, 38, 38, 0.2); border: 2px solid rgba(220, 38, 38, 0.5); color: #fca5a5; }
+        .alert-success { background: rgba(16, 185, 129, 0.2); border: 2px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+        .alert-info { background: rgba(59, 130, 246, 0.2); border: 2px solid rgba(59, 130, 246, 0.5); color: #93c5fd; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group-full { margin-bottom: 1.5rem; }
+        .form-label { display: block; color: rgba(255, 255, 255, 0.9); font-weight: 600; margin-bottom: 0.75rem; }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.2rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+        }
+        .form-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+        .form-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(99, 102, 241, 0.6);
+        }
+        .otp-inputs { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; }
+        .otp-input {
+            width: 60px; height: 70px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            color: white;
+        }
+        .otp-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(99, 102, 241, 0.6);
+        }
+        .otp-timer { text-align: center; margin: 1.5rem 0; color: rgba(255, 255, 255, 0.7); }
+        .timer-count { font-weight: 700; color: #fbbf24; font-size: 1.1rem; }
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #a5b4fc;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .resend-btn:disabled { color: rgba(255, 255, 255, 0.3); cursor: not-allowed; text-decoration: none; }
+        .btn-submit {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .btn-submit:hover { transform: translateY(-3px); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .btn-group { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .btn-group .btn-submit { flex: 1; }
+        .btn-back { background: rgba(255, 255, 255, 0.1); }
+        .auth-footer { text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .auth-footer p { color: rgba(255, 255, 255, 0.7); margin-bottom: 0.5rem; }
+        .auth-footer a { color: #a5b4fc; text-decoration: none; font-weight: 700; }
+        .spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @@keyframes spin { to { transform: rotate(360deg); } }
+        @@media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .otp-input { width: 50px; height: 60px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h1 class="logo-title">Create Account</h1>
+            <p class="logo-subtitle">Join CashUp and start banking smarter</p>
+        </div>
+
+        <div class="auth-card">
+            <div class="step-indicator">
+                <div class="step active" id="step1Indicator">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Details</div>
+                </div>
+                <div class="step" id="step2Indicator">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Verify OTP</div>
+                </div>
+                <div class="step" id="step3Indicator">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Complete</div>
+                </div>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <div class="form-step active" id="step1">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="fullName" class="form-input" placeholder="John Doe" required />
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="phoneNumber" class="form-input" placeholder="0300xxxxxxx" required />
+                            <i class="fas fa-phone input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group-full">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" class="form-input" placeholder="your@email.com" required />
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="password" class="form-input" placeholder="Enter password" required />
+                            <i class="fas fa-lock input-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">MPIN (4 Digits)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="mpin" class="form-input" maxlength="4" placeholder="****" required />
+                            <i class="fas fa-key input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="sendOTP()" class="btn-submit btn-secondary" id="sendOtpBtn">
+                    <i class="fas fa-paper-plane"></i> Send OTP
+                </button>
+            </div>
+
+            <div class="form-step" id="step2">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>OTP has been sent to your WhatsApp</span>
+                </div>
+
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-input" id="otp1" onkeyup="moveToNext(this, 'otp2')" onkeydown="moveToPrev(this, null)" />
+                    <input type="text" maxlength="1" class="otp-input" id="otp2" onkeyup="moveToNext(this, 'otp3')" onkeydown="moveToPrev(this, 'otp1')" />
+                    <input type="text" maxlength="1" class="otp-input" id="otp3" onkeyup="moveToNext(this, 'otp4')" onkeydown="moveToPrev(this, 'otp2')" />
+                    <input type="text" maxlength="1" class="otp-input" id="otp4" onkeyup="moveToNext(this, 'otp5')" onkeydown="moveToPrev(this, 'otp3')" />
+                    <input type="text" maxlength="1" class="otp-input" id="otp5" onkeyup="moveToNext(this, 'otp6')" onkeydown="moveToPrev(this, 'otp4')" />
+                    <input type="text" maxlength="1" class="otp-input" id="otp6" onkeyup="verifyOTPAuto()" onkeydown="moveToPrev(this, 'otp5')" />
+                </div>
+
+                <div class="otp-timer">
+                    <span>OTP expires in: <span class="timer-count" id="timer">05:00</span></span>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <span style="color: rgba(255, 255, 255, 0.7);">Didn't receive OTP? </span>
+                    <button class="resend-btn" id="resendBtn" onclick="resendOTP()" disabled>Resend OTP</button>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" onclick="goToStep(1)" class="btn-submit btn-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="button" onclick="verifyOTP()" class="btn-submit" id="verifyBtn">
+                        <i class="fas fa-check-circle"></i> Verify OTP
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-step" id="step3">
+                <div style="text-align: center; padding: 2rem 0;">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem;">
+                        <i class="fas fa-check" style="font-size: 3rem; color: white;"></i>
+                    </div>
+                    <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">Registration Successful!</h2>
+                    <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 2rem;">Your account has been created successfully</p>
+                    <button type="button" onclick="completeRegistration()" class="btn-submit">
+                        <i class="fas fa-sign-in-alt"></i> Go to Login
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <p>Already have an account?</p>
+                <a href="/Account/Login">Login Here <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval = null;
+        let registrationData = {};
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = type === 'error' ? 'alert-error' : (type === 'success' ? 'alert-success' : 'alert-info');
+            const icon = type === 'error' ? 'fa-exclamation-circle' : (type === 'success' ? 'fa-check-circle' : 'fa-info-circle');
+            alertContainer.innerHTML = '<div class="alert ' + alertClass + '"><i class="fas ' + icon + '"></i><span>' + message + '</span></div>';
+            setTimeout(function() { alertContainer.innerHTML = ''; }, 5000);
+        }
+
+        function goToStep(stepNumber) {
+            document.querySelectorAll('.form-step').forEach(function(step) { step.classList.remove('active'); });
+            document.querySelectorAll('.step').forEach(function(step) { step.classList.remove('active', 'completed'); });
+            document.getElementById('step' + stepNumber).classList.add('active');
+            document.getElementById('step' + stepNumber + 'Indicator').classList.add('active');
+            for (let i = 1; i < stepNumber; i++) {
+                document.getElementById('step' + i + 'Indicator').classList.add('completed');
+            }
+        }
+
+        function validateForm() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const mpin = document.getElementById('mpin').value;
+            if (!fullName || !phoneNumber || !email || !password || !mpin) { showAlert('Please fill in all fields', 'error'); return false; }
+            if (!/^03\d{9}$/.test(phoneNumber)) { showAlert('Please enter a valid Pakistani phone number', 'error'); return false; }
+            if (!/^\S+@@\S+\.\S+$/.test(email)) { showAlert('Please enter a valid email address', 'error'); return false; }
+            if (password.length < 6) { showAlert('Password must be at least 6 characters long', 'error'); return false; }
+            if (!/^\d{4}$/.test(mpin)) { showAlert('MPIN must be exactly 4 digits', 'error'); return false; }
+            return true;
+        }
+
+        async function sendOTP() {
+            if (!validateForm()) return;
+            var sendOtpBtn = document.getElementById('sendOtpBtn');
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.innerHTML = '<span class="spinner"></span> Sending OTP...';
+            
+            registrationData = {
+                fullName: document.getElementById('fullName').value.trim(),
+                phoneNumber: document.getElementById('phoneNumber').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                mpin: document.getElementById('mpin').value
+            };
+            
+            try {
+                // Call backend to send OTP
+                var response = await fetch('/Account/SendOTP', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(registrationData)
+                });
+                
+                if (response.ok) {
+                    showAlert('OTP sent successfully to WhatsApp', 'success');
+                    setTimeout(function() { 
+                        goToStep(2); 
+                        startTimer(); 
+                        document.getElementById('otp1').focus(); 
+                    }, 1000);
+                } else {
+                    var errorText = await response.text();
+                    showAlert(errorText || 'Failed to send OTP', 'error');
+                    sendOtpBtn.disabled = false;
+                    sendOtpBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send OTP';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Network error. Please try again.', 'error');
+                sendOtpBtn.disabled = false;
+                sendOtpBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send OTP';
+            }
+        }
+
+        function startTimer() {
+            let timeLeft = 300;
+            const timerElement = document.getElementById('timer');
+            const resendBtn = document.getElementById('resendBtn');
+            resendBtn.disabled = true;
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerElement.textContent = '00:00';
+                    resendBtn.disabled = false;
+                    showAlert('OTP expired. Please request a new one.', 'error');
+                }
+            }, 1000);
+        }
+
+        async function resendOTP() {
+            clearInterval(timerInterval);
+            const resendBtn = document.getElementById('resendBtn');
+            resendBtn.disabled = true;
+            resendBtn.textContent = 'Sending...';
+            for (let i = 1; i <= 6; i++) document.getElementById('otp' + i).value = '';
+            try {
+                const response = await fetch('/Account/SendOTP', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(registrationData)
+                });
+                if (response.ok) {
+                    showAlert('New OTP sent successfully', 'success');
+                    startTimer();
+                    document.getElementById('otp1').focus();
+                    resendBtn.textContent = 'Resend OTP';
+                } else {
+                    showAlert('Failed to resend OTP', 'error');
+                    resendBtn.disabled = false;
+                    resendBtn.textContent = 'Resend OTP';
+                }
+            } catch (error) {
+                showAlert('Failed to resend OTP', 'error');
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Resend OTP';
+            }
+        }
+
+        function moveToNext(current, nextFieldId) {
+            if (current.value.length === 1 && nextFieldId) document.getElementById(nextFieldId).focus();
+        }
+
+        function moveToPrev(current, prevFieldId) {
+            if (event.key === 'Backspace' && current.value.length === 0 && prevFieldId) document.getElementById(prevFieldId).focus();
+        }
+
+        function verifyOTPAuto() {
+            const filled = ['otp1', 'otp2', 'otp3', 'otp4', 'otp5', 'otp6'].every(function(id) {
+                return document.getElementById(id).value.length === 1;
+            });
+            if (filled) verifyOTP();
+        }
+
+        async function verifyOTP() {
+            const enteredOTP = ['otp1', 'otp2', 'otp3', 'otp4', 'otp5', 'otp6'].map(function(id) {
+                return document.getElementById(id).value;
+            }).join('');
+            if (enteredOTP.length !== 6) { showAlert('Please enter complete 6-digit OTP', 'error'); return; }
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<span class="spinner"></span> Verifying...';
+            try {
+                const response = await fetch('/Account/VerifyOTP', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phoneNumber: registrationData.phoneNumber, otp: enteredOTP })
+                });
+                if (response.ok) {
+                    clearInterval(timerInterval);
+                    showAlert('OTP verified successfully!', 'success');
+                    setTimeout(function() { submitRegistration(); }, 1000);
+                } else {
+                    const error = await response.text();
+                    showAlert(error || 'Invalid OTP', 'error');
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = '<i class="fas fa-check-circle"></i> Verify OTP';
+                }
+            } catch (error) {
+                showAlert('An error occurred', 'error');
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = '<i class="fas fa-check-circle"></i> Verify OTP';
+            }
+        }
+
+        async function submitRegistration() {
+            try {
+                const response = await fetch('/Account/Register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(registrationData)
+                });
+                if (response.ok) {
+                    goToStep(3);
+                } else {
+                    const error = await response.text();
+                    showAlert(error || 'Registration failed', 'error');
+                    goToStep(1);
+                }
+            } catch (error) {
+                showAlert('An error occurred', 'error');
+                goToStep(1);
+            }
+        }
+
+        function completeRegistration() {
+            window.location.href = '/Account/Login';
+        }
+
+        document.getElementById('mpin').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        document.querySelectorAll('.otp-input').forEach(function(input) {
+            input.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        });
+
+        document.getElementById('phoneNumber').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>

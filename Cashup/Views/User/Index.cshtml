@@ -1,0 +1,1329 @@
+﻿@{
+    var user = ViewBag.User as Cashup.Models.User;
+    var transactions = ViewBag.Transactions as List<Cashup.Models.Transaction>;
+    ViewData["Title"] = "Overview";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --gold: #fbbf24;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --dark: #0a0a1a;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%), radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08) 0%, transparent 30%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+            .loading-screen.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+        .loading-logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .loading-logo {
+            width: 140px;
+            height: 140px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: logoFloat 2.5s ease-in-out infinite;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .loading-logo i {
+                font-size: 4rem;
+                color: white;
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+                animation: walletPulse 1.5s ease-in-out infinite;
+            }
+
+        .loading-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #6366f1;
+            border-right-color: #8b5cf6;
+            animation: rotate 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+            .loading-ring:nth-child(1) {
+                width: 180px;
+                height: 180px;
+            }
+
+            .loading-ring:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                animation-duration: 2.5s;
+                animation-direction: reverse;
+                border-top-color: #ec4899;
+                border-right-color: #fbbf24;
+            }
+
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 0.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-subtext {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+            .loading-dot:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            .loading-dot:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+        /* Animations */
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0px);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) translateY(-12px);
+            }
+        }
+
+        @@keyframes walletPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        @@keyframes rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @@keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: floatParticle 25s infinite linear;
+        }
+
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-1000px) translateX(400px) rotate(360deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.5;
+            animation: floatOrb 20s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4), rgba(99, 102, 241, 0) 70%);
+            top: -300px;
+            left: -300px;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.3), rgba(236, 72, 153, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(80px, -80px) scale(1.08);
+            }
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            position: relative;
+            z-index: 1;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        /* Welcome Header */
+        .welcome-header {
+            margin-bottom: 2rem;
+            animation: slideInDown 0.6s ease-out 0.5s backwards;
+        }
+
+        .welcome-text {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--gold), #f59e0b, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .wave-emoji {
+            animation: wave 2s ease-in-out infinite;
+            transform-origin: 70% 70%;
+            display: inline-block;
+        }
+
+        @@keyframes wave {
+            0%, 100% {
+                transform: rotate(0deg);
+            }
+
+            10%, 30% {
+                transform: rotate(14deg);
+            }
+
+            20%, 40% {
+                transform: rotate(-8deg);
+            }
+
+            50% {
+                transform: rotate(10deg);
+            }
+
+            60% {
+                transform: rotate(0deg);
+            }
+        }
+
+        .welcome-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 30px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out 0.6s backwards;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+        }
+
+            .balance-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 5px;
+                height: 100%;
+                background: linear-gradient(180deg, var(--accent), var(--primary), var(--secondary));
+                box-shadow: 0 0 20px rgba(236, 72, 153, 0.8);
+            }
+
+            .balance-card::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15), transparent 60%);
+                pointer-events: none;
+            }
+
+            .balance-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 35px 90px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+                border-color: rgba(255, 255, 255, 0.25);
+            }
+
+        .balance-label {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-info h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-account {
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .user-account i {
+                color: var(--success);
+            }
+
+        .balance-display {
+            text-align: right;
+        }
+
+        .balance-amount {
+            font-size: 3.5rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--gold), #f59e0b, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @@keyframes glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.4));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 25px rgba(251, 191, 36, 0.6));
+            }
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+            animation: fadeInUp 0.6s ease-out 0.7s backwards;
+        }
+
+        .action-btn {
+            padding: 1.8rem 1.5rem;
+            border-radius: 22px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            border: 2px solid;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+            .action-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                transition: left 0.6s ease;
+            }
+
+            .action-btn:hover::before {
+                left: 100%;
+            }
+
+            .action-btn i {
+                font-size: 2.5rem;
+                filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+                transition: transform 0.3s ease;
+            }
+
+            .action-btn:hover i {
+                transform: scale(1.15) translateY(-5px);
+            }
+
+            .action-btn:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            }
+
+            .action-btn:active {
+                transform: translateY(-8px) scale(1);
+            }
+
+        .btn-send {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: transparent;
+        }
+
+            .btn-send:hover {
+                box-shadow: 0 20px 50px rgba(99, 102, 241, 0.6);
+                color: white;
+            }
+
+        .btn-bills {
+            background: linear-gradient(135deg, var(--accent), #db2777);
+            color: white;
+            border-color: transparent;
+        }
+
+            .btn-bills:hover {
+                box-shadow: 0 20px 50px rgba(236, 72, 153, 0.6);
+                color: white;
+            }
+
+        .btn-add-cash {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border-color: transparent;
+        }
+
+            .btn-add-cash:hover {
+                box-shadow: 0 20px 50px rgba(16, 185, 129, 0.6);
+                color: white;
+            }
+
+        /* Transactions Section */
+        .transactions-section {
+            animation: fadeInUp 0.6s ease-out 0.8s backwards;
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .section-title i {
+                color: var(--primary);
+            }
+
+        .transactions-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+            .transactions-card:hover {
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+                border-color: rgba(255, 255, 255, 0.25);
+            }
+
+        .transaction-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .transaction-item:last-child {
+                border-bottom: none;
+            }
+
+            .transaction-item:hover {
+                background: rgba(255, 255, 255, 0.05);
+                transform: translateX(8px);
+            }
+
+        .transaction-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .transaction-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+            .transaction-icon::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+                animation: shine 3s infinite linear;
+            }
+
+        @@keyframes shine {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .icon-debit {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.25));
+            color: var(--danger);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .icon-credit {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.25));
+            color: var(--success);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .transaction-details h6 {
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.4rem;
+            font-size: 1rem;
+        }
+
+        .transaction-details small {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+            .transaction-details small i {
+                font-size: 0.7rem;
+            }
+
+        .transaction-amount {
+            font-size: 1.4rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            text-align: right;
+        }
+
+        .amount-debit {
+            color: var(--danger);
+        }
+
+        .amount-credit {
+            color: var(--success);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+            .empty-state i {
+                font-size: 4rem;
+                margin-bottom: 1.5rem;
+                opacity: 0.5;
+                animation: float 3s ease-in-out infinite;
+            }
+
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .quick-actions-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 25px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: fadeInRight 0.6s ease-out 0.9s backwards;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+            .quick-actions-card:hover {
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+                border-color: rgba(255, 255, 255, 0.25);
+                transform: translateY(-5px);
+            }
+
+        .quick-actions-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .quick-actions-title i {
+                color: var(--gold);
+            }
+
+        .quick-action-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .quick-action-link:last-child {
+                margin-bottom: 0;
+            }
+
+            .quick-action-link::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .quick-action-link:hover::before {
+                left: 100%;
+            }
+
+            .quick-action-link i {
+                font-size: 1.8rem;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 12px;
+                transition: transform 0.3s ease;
+            }
+
+            .quick-action-link:hover i {
+                transform: scale(1.15) rotate(5deg);
+            }
+
+            .quick-action-link:hover {
+                background: rgba(255, 255, 255, 0.1);
+                border-color: rgba(255, 255, 255, 0.3);
+                transform: translateX(8px);
+                color: white;
+            }
+
+        .loan-icon {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.25));
+            color: var(--danger);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .password-icon {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(79, 70, 229, 0.25));
+            color: var(--primary);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 25px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: fadeInRight 0.6s ease-out 1s backwards;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+            .stats-card:hover {
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+                border-color: rgba(255, 255, 255, 0.25);
+                transform: translateY(-5px);
+            }
+
+        .stats-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .stats-title i {
+                color: var(--info);
+            }
+
+        .stat-item {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .stat-item:last-child {
+                margin-bottom: 0;
+            }
+
+            .stat-item:hover {
+                background: rgba(255, 255, 255, 0.06);
+                transform: translateX(5px);
+            }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-value {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* General Animations */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1.5rem;
+            }
+
+            .welcome-text {
+                font-size: 1.8rem;
+            }
+
+            .balance-card {
+                padding: 2rem;
+            }
+
+            .balance-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .balance-display {
+                text-align: center;
+            }
+
+            .balance-amount {
+                font-size: 2.5rem;
+            }
+
+            .user-info h1 {
+                font-size: 1.6rem;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Notification Toast */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+            z-index: 10001;
+            transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.26, 0.64, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+            .toast-notification.show {
+                transform: translateX(0);
+            }
+
+            .toast-notification i {
+                font-size: 1.2rem;
+            }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">
+                <i class="bi bi-wallet2"></i>
+            </div>
+        </div>
+        <div class="loading-text">Loading Your Dashboard</div>
+        <div class="loading-subtext">Just a moment...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Welcome Header -->
+        <div class="welcome-header">
+            <h2 class="welcome-text">
+                Welcome back, @user.FullName!
+                <span class="wave-emoji">👋</span>
+            </h2>
+            <p class="welcome-subtitle">Here's your financial overview for today</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Balance Card -->
+                <div class="balance-card">
+                    <div class="balance-label">💰 Available Balance</div>
+                    <div class="balance-content">
+                        <div class="user-info">
+                            <h1>@user.FullName.ToUpper()</h1>
+                            <p class="user-account">
+                                <i class="bi bi-telephone-fill"></i>
+                                @user.PhoneNumber
+                            </p>
+                        </div>
+                        <div class="balance-display">
+                            <div class="balance-amount">Rs. @user.Balance.ToString("N0")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a asp-action="SendMoney" class="action-btn btn-send">
+                        <i class="bi bi-send-fill"></i>
+                        <span>Send Money</span>
+                    </a>
+                    <a asp-action="PayBills" class="action-btn btn-bills">
+                        <i class="bi bi-receipt"></i>
+                        <span>Pay Bills</span>
+                    </a>
+                    <a asp-action="AddCash" class="action-btn btn-add-cash">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Add Cash</span>
+                    </a>
+                </div>
+
+                <!-- Transaction History -->
+                <div class="transactions-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="bi bi-clock-history"></i>
+                            Transaction History
+                        </h3>
+                    </div>
+                    <div class="transactions-card">
+                        @if (transactions == null || transactions.Count == 0)
+                        {
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <p>No transaction history</p>
+                                <small style="opacity: 0.6; margin-top: 0.5rem; display: block;">Your transactions will appear here</small>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var txn in transactions)
+                            {
+                                bool isDebit = txn.SenderId == user.Id;
+                                string iconClass = isDebit ? "icon-debit" : "icon-credit";
+                                string amountClass = isDebit ? "amount-debit" : "amount-credit";
+                                string icon = isDebit ? "bi-arrow-up-right-circle-fill" : "bi-arrow-down-left-circle-fill";
+
+                                <div class="transaction-item">
+                                    <div class="transaction-left">
+                                        <div class="transaction-icon @iconClass">
+                                            <i class="bi @icon"></i>
+                                        </div>
+                                        <div class="transaction-details">
+                                            <h6>@txn.TransactionType</h6>
+                                            <small>
+                                                <i class="bi bi-clock"></i>
+                                                @txn.Date.ToString("dd MMM, hh:mm tt")
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="transaction-amount @amountClass">
+                                        @(isDebit ? "-" : "+") Rs. @txn.Amount.ToString("N0")
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Quick Actions -->
+                <div class="quick-actions-card">
+                    <h3 class="quick-actions-title">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        Quick Actions
+                    </h3>
+                    <a asp-action="RequestLoan" class="quick-action-link">
+                        <i class="bi bi-bank loan-icon"></i>
+                        <span>Request a Loan</span>
+                    </a>
+                    <a asp-action="ChangePassword" class="quick-action-link">
+                        <i class="bi bi-shield-lock password-icon"></i>
+                        <span>Change Password</span>
+                    </a>
+                </div>
+
+                <!-- Account Stats -->
+                <div class="stats-card">
+                    <h3 class="stats-title">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        Account Stats
+                    </h3>
+                    <div class="stat-item">
+                        <div class="stat-label">Total Transactions</div>
+                        <div class="stat-value">@(transactions?.Count ?? 0)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Account Status</div>
+                        <div class="stat-value" style="color: var(--success);">
+                            <i class="bi bi-check-circle-fill"></i> Active
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Member Since</div>
+                        <div class="stat-value" style="font-size: 1.1rem;">
+                            @DateTime.Now.ToString("MMM yyyy")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                const duration = Math.random() * 25 + 20;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.4 + 0.1;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Show notification
+        function showNotification(message, duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${message}`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, duration);
+        }
+
+        // Play success sound
+        function playSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+
+                // Show welcome notification
+                setTimeout(() => {
+                    playSuccessSound();
+                    showNotification('Dashboard loaded successfully!');
+                }, 500);
+            }, 1500);
+        });
+
+        // Add loading effect on navigation
+        document.querySelectorAll('a[asp-action]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href');
+                if (href && !href.startsWith('#') && href !== '') {
+                    const loadingScreen = document.getElementById('loadingScreen');
+                    if (loadingScreen) {
+                        loadingScreen.classList.remove('hidden');
+                    }
+                }
+            });
+        });
+
+        // Transaction item click animation
+        document.querySelectorAll('.transaction-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.style.background = 'rgba(255, 255, 255, 0.1)';
+                setTimeout(() => {
+                    this.style.background = '';
+                }, 300);
+            });
+        });
+
+        // Add hover sound effect
+        document.querySelectorAll('.action-btn, .quick-action-link').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.value = 600;
+                    oscillator.type = 'sine';
+
+                    gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                } catch (error) {
+                    // Silent fail
+                }
+            });
+        });
+    </script>
+</body>
+</html>

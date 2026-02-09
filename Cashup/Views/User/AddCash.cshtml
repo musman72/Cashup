@@ -1,0 +1,814 @@
+﻿@{
+    ViewData["Title"] = "Add Cash";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --gold: #fbbf24;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --dark: #0a0a1a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%), radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08) 0%, transparent 30%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+            .loading-screen.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        .loading-logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .loading-logo {
+            width: 140px;
+            height: 140px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: logoFloat 3s ease-in-out infinite;
+            background: linear-gradient(135deg, var(--warning), var(--gold));
+            border-radius: 50%;
+            padding: 25px;
+            box-shadow: 0 15px 50px rgba(251, 191, 36, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .loading-logo i {
+                font-size: 4rem;
+                color: white;
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+            }
+
+        .loading-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #fbbf24;
+            border-right-color: #f59e0b;
+            animation: rotate 1.5s linear infinite;
+        }
+
+            .loading-ring:nth-child(1) {
+                width: 180px;
+                height: 180px;
+            }
+
+            .loading-ring:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                animation-duration: 2s;
+                animation-direction: reverse;
+                border-top-color: #ec4899;
+                border-right-color: #6366f1;
+            }
+
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 0.5rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loading-subtext {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+            .loading-dot:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .loading-dot:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0px) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) translateY(-15px) scale(1.05);
+            }
+        }
+
+        @@keyframes rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        @@keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatParticle 20s infinite linear;
+        }
+
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-1000px) translateX(500px) rotate(720deg);
+            }
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: floatOrb 25s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.6), rgba(251, 191, 36, 0) 70%);
+            top: -300px;
+            left: -300px;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.5), rgba(245, 158, 11, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(100px, -100px) scale(1.1);
+            }
+        }
+
+        .add-cash-container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            width: 100%;
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        .cash-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+        }
+
+            .cash-card:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: 0 35px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+                border-color: rgba(255, 255, 255, 0.3);
+            }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--warning), var(--gold));
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .card-header::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                animation: headerShine 3s infinite linear;
+            }
+
+        @@keyframes headerShine {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .card-header h4 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-header i {
+            font-size: 2rem;
+            margin-right: 0.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        .info-alert {
+            background: rgba(6, 182, 212, 0.15);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInDown 0.6s ease-out 0.3s backwards;
+        }
+
+            .info-alert i {
+                font-size: 1.5rem;
+                color: var(--info);
+                flex-shrink: 0;
+            }
+
+            .info-alert p {
+                margin: 0;
+                color: rgba(255, 255, 255, 0.9);
+                font-size: 0.95rem;
+            }
+
+        .error-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: shake 0.5s;
+        }
+
+            .error-alert i {
+                font-size: 1.5rem;
+                color: var(--danger);
+                flex-shrink: 0;
+            }
+
+        .error-alert-text {
+            margin: 0;
+            color: white;
+            font-weight: 600;
+        }
+
+        .success-alert {
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInDown 0.5s;
+        }
+
+            .success-alert i {
+                font-size: 1.5rem;
+                color: var(--success);
+                flex-shrink: 0;
+            }
+
+        .success-alert-text {
+            margin: 0;
+            color: white;
+            font-weight: 600;
+        }
+
+        @@keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease-out 0.4s backwards;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .form-label i {
+                color: var(--gold);
+            }
+
+        .amount-input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+            .amount-input:focus {
+                outline: none;
+                border-color: var(--gold);
+                background: rgba(255, 255, 255, 0.08);
+                box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.2);
+                transform: scale(1.02);
+            }
+
+            .amount-input.error {
+                border-color: var(--danger);
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+            }
+
+            .amount-input::placeholder {
+                color: rgba(255, 255, 255, 0.3);
+            }
+
+        .validation-message {
+            display: none;
+            margin-top: 0.5rem;
+            color: var(--danger);
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: shake 0.5s;
+        }
+
+            .validation-message.show {
+                display: block;
+            }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .quick-amount-btn {
+            padding: 0.8rem;
+            background: rgba(251, 191, 36, 0.1);
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            border-radius: 12px;
+            color: var(--gold);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+            .quick-amount-btn:hover {
+                background: rgba(251, 191, 36, 0.2);
+                border-color: var(--gold);
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(251, 191, 36, 0.3);
+            }
+
+            .quick-amount-btn:active {
+                transform: translateY(0);
+            }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--warning), var(--gold));
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.5);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out 0.5s backwards;
+        }
+
+            .submit-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.6s;
+            }
+
+            .submit-btn:hover::before {
+                left: 100%;
+            }
+
+            .submit-btn:hover:not(:disabled) {
+                transform: translateY(-5px) scale(1.05);
+                box-shadow: 0 15px 40px rgba(251, 191, 36, 0.7);
+            }
+
+            .submit-btn:active:not(:disabled) {
+                transform: translateY(-2px) scale(1.02);
+            }
+
+            .submit-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .cancel-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            animation: fadeInUp 0.6s ease-out 0.6s backwards;
+        }
+
+            .cancel-link:hover {
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        @@keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @@keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .card-header h4 {
+                font-size: 1.5rem;
+            }
+
+            .amount-input {
+                font-size: 1.5rem;
+            }
+
+            .quick-amounts {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">
+                <i class="bi bi-wallet-fill"></i>
+            </div>
+        </div>
+        <div class="loading-text">Processing Request...</div>
+        <div class="loading-subtext">Please wait a moment</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="add-cash-container">
+        <div class="cash-card">
+            <div class="card-header">
+                <h4><i class="bi bi-wallet-fill"></i> Add Cash</h4>
+            </div>
+            <div class="card-body">
+                <div class="info-alert">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <p>Funds will be added to your account after admin approval. This usually takes a few minutes.</p>
+                </div>
+
+                @if (ViewBag.Success != null)
+                {
+                    <div class="success-alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <p class="success-alert-text">@ViewBag.Success</p>
+                    </div>
+                }
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="error-alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <p class="error-alert-text">@ViewBag.Error</p>
+                    </div>
+                }
+
+                <form asp-action="AddCash" method="post" id="cashForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-currency-dollar"></i>
+                            Amount to Deposit (Rs)
+                        </label>
+                        <input type="number"
+                               name="amount"
+                               id="amountInput"
+                               class="amount-input"
+                               placeholder="5000"
+                               min="100"
+                               max="1000000"
+                               step="1"
+                               required />
+                        <div class="validation-message" id="validationMessage">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span id="validationText"></span>
+                        </div>
+                        <div class="quick-amounts">
+                            <button type="button" class="quick-amount-btn" onclick="setAmount(1000)">1,000</button>
+                            <button type="button" class="quick-amount-btn" onclick="setAmount(5000)">5,000</button>
+                            <button type="button" class="quick-amount-btn" onclick="setAmount(10000)">10,000</button>
+                            <button type="button" class="quick-amount-btn" onclick="setAmount(25000)">25,000</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="bi bi-check-circle-fill"></i> Submit Request
+                    </button>
+
+                    <a asp-action="Index" class="cancel-link">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            var particlesContainer = document.getElementById('particles');
+            var particleCount = 30;
+            for (var i = 0; i < particleCount; i++) {
+                var particle = document.createElement('div');
+                particle.classList.add('particle');
+                var size = Math.random() * 4 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                var duration = Math.random() * 30 + 20;
+                var delay = Math.random() * 5;
+                particle.style.animationDuration = duration + 's';
+                particle.style.animationDelay = delay + 's';
+                particle.style.opacity = Math.random() * 0.5 + 0.1;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Validate amount
+        function validateAmount(amount) {
+            var input = document.getElementById('amountInput');
+            var validationMsg = document.getElementById('validationMessage');
+            var validationText = document.getElementById('validationText');
+            input.classList.remove('error');
+            validationMsg.classList.remove('show');
+            if (!amount && amount !== 0) { validationText.textContent = 'Please enter an amount'; validationMsg.classList.add('show'); input.classList.add('error'); return false; }
+            var numAmount = parseFloat(amount);
+            if (isNaN(numAmount)) { validationText.textContent = 'Please enter a valid number'; validationMsg.classList.add('show'); input.classList.add('error'); return false; }
+            if (numAmount <= 0) { validationText.textContent = 'Amount must be greater than Rs. 0'; validationMsg.classList.add('show'); input.classList.add('error'); return false; }
+            if (numAmount < 100) { validationText.textContent = 'Minimum deposit amount is Rs. 100'; validationMsg.classList.add('show'); input.classList.add('error'); return false; }
+            if (numAmount > 1000000) { validationText.textContent = 'Maximum deposit amount is Rs. 1,000,000'; validationMsg.classList.add('show'); input.classList.add('error'); return false; }
+            if (numAmount % 1 !== 0) { validationText.textContent = 'Please enter a whole number (no decimals)'; validationMsg.classList.add('show'); input.classList.add('error'); return false; }
+            return true;
+        }
+
+        // Set quick amount
+        function setAmount(amount) {
+            var input = document.getElementById('amountInput');
+            input.value = amount;
+            input.focus();
+            validateAmount(amount);
+        }
+
+        // Form submission
+        document.getElementById('cashForm').addEventListener('submit', function(e) {
+            var amountValue = document.getElementById('amountInput').value;
+            if (!validateAmount(amountValue)) {
+                e.preventDefault();
+                return false;
+            }
+            // Show loading
+            document.getElementById('loadingScreen').classList.add('active');
+            document.getElementById('submitBtn').disabled = true;
+            // Form will submit normally to server
+            return true;
+        });
+
+        // Input validation
+        document.getElementById('amountInput').addEventListener('input', function(e) {
+            var value = this.value;
+            if (value.includes('-')) { this.value = value.replace('-', ''); value = this.value; }
+            if (value === '0' || value === '00' || value === '000') { this.value = ''; return; }
+            if (value.length > 1 && value[0] === '0') { this.value = parseInt(value, 10).toString(); value = this.value; }
+            if (parseFloat(value) > 1000000) { this.value = 1000000; }
+            if (value) { validateAmount(value); } else { this.classList.remove('error'); document.getElementById('validationMessage').classList.remove('show'); }
+        });
+
+        // Prevent decimal input
+        document.getElementById('amountInput').addEventListener('keypress', function(e) {
+            if (e.key === '.' || e.key === ',') { e.preventDefault(); }
+            if (e.key === '-') { e.preventDefault(); }
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            document.getElementById('amountInput').focus();
+        });
+    </script>
+</body>
+</html>

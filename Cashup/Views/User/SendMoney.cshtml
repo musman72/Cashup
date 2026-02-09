@@ -1,0 +1,1290 @@
+﻿@{
+    ViewData["Title"] = "Send Money";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --gold: #fbbf24;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a1a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%), radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08) 0%, transparent 30%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+            .loading-screen.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+        .loading-logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .loading-logo {
+            width: 140px;
+            height: 140px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: logoFloat 2.5s ease-in-out infinite;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.6), 0 0 100px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .loading-logo i {
+                font-size: 4rem;
+                color: white;
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+                animation: sendPulse 1.5s ease-in-out infinite;
+            }
+
+        .loading-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid transparent;
+            animation: rotate 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+            .loading-ring:nth-child(1) {
+                width: 180px;
+                height: 180px;
+                border-top-color: var(--primary);
+                border-right-color: var(--secondary);
+            }
+
+            .loading-ring:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                animation-duration: 2.5s;
+                animation-direction: reverse;
+                border-top-color: var(--accent);
+                border-right-color: var(--primary);
+            }
+
+        .loading-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 0.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-subtext {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+            .loading-dot:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            .loading-dot:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+        /* Animations */
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0px);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) translateY(-12px);
+            }
+        }
+
+        @@keyframes sendPulse {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            50% {
+                transform: scale(1.08) rotate(-10deg);
+            }
+        }
+
+        @@keyframes rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @@keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: floatParticle 25s infinite linear;
+        }
+
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-1000px) translateX(400px) rotate(360deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.5;
+            animation: floatOrb 20s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4), rgba(99, 102, 241, 0) 70%);
+            top: -300px;
+            left: -300px;
+        }
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.3), rgba(139, 92, 246, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(80px, -80px) scale(1.08);
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 650px;
+            width: 100%;
+            opacity: 0;
+            animation: slideInUp 0.8s ease-out 0.3s forwards;
+        }
+
+        /* Transfer Card */
+        .transfer-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+            .transfer-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 35px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+            }
+
+        /* Card Header */
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .card-header::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                animation: headerShine 4s infinite linear;
+            }
+
+        @@keyframes headerShine {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .header-icon {
+            width: 110px;
+            height: 110px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            animation: iconPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s backwards;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .header-icon i {
+                font-size: 3.5rem;
+                color: white;
+                filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            }
+
+        @@keyframes iconPop {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.12) rotate(10deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .card-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.6s ease-out 1s backwards;
+        }
+
+        .card-subtitle {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1rem;
+            font-weight: 500;
+            animation: fadeIn 0.6s ease-out 1.1s backwards;
+        }
+
+        /* Form Container */
+        .form-container {
+            padding: 2.5rem;
+        }
+
+        /* Error Alert */
+        .error-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.15));
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            animation: shake 0.5s ease-in-out;
+        }
+
+            .error-alert i {
+                font-size: 1.5rem;
+            }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .form-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+            .form-label i {
+                color: var(--primary);
+                font-size: 1rem;
+            }
+
+        .required {
+            color: var(--danger);
+            margin-left: 0.2rem;
+        }
+
+        /* Input Wrapper */
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1.2rem 3rem 1.2rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            outline: none;
+            font-weight: 500;
+        }
+
+            .form-input::placeholder {
+                color: rgba(255, 255, 255, 0.4);
+            }
+
+            .form-input:focus {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: var(--primary);
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+                transform: translateY(-2px);
+            }
+
+            .form-input.error {
+                border-color: var(--danger);
+                animation: shake 0.3s ease-in-out;
+            }
+
+            .form-input.success {
+                border-color: var(--success);
+            }
+
+        /* Input Icon */
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+            .input-icon.success {
+                color: var(--success);
+            }
+
+            .input-icon.error {
+                color: var(--danger);
+            }
+
+            .input-icon.default {
+                color: rgba(255, 255, 255, 0.4);
+            }
+
+        /* Amount Input */
+        .amount-input {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            padding-left: 4rem;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Poppins', sans-serif;
+            pointer-events: none;
+        }
+
+        /* MPIN Input */
+        .mpin-input {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1.5rem;
+            padding-left: 2rem;
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+            .helper-text i {
+                font-size: 0.75rem;
+            }
+
+        /* Validation Message */
+        .validation-message {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding: 0.6rem;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .validation-message.show {
+                display: flex;
+            }
+
+            .validation-message.error {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--danger);
+                border: 1px solid rgba(239, 68, 68, 0.3);
+            }
+
+            .validation-message.success {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.3);
+            }
+
+        /* Transaction Summary */
+        .transaction-summary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+            .transaction-summary.show {
+                display: block;
+                animation: slideInUp 0.4s ease-out;
+            }
+
+        .summary-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .summary-title i {
+                color: var(--primary);
+            }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+            .summary-item:last-child {
+                border-bottom: none;
+                padding-top: 1.2rem;
+                margin-top: 0.5rem;
+                border-top: 2px solid rgba(99, 102, 241, 0.3);
+            }
+
+        .summary-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .summary-label i {
+                font-size: 0.9rem;
+            }
+
+        .summary-value {
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+            .summary-value.highlight {
+                font-size: 1.5rem;
+                background: linear-gradient(135deg, var(--primary), var(--secondary));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+        /* Submit Button */
+        .submit-button {
+            width: 100%;
+            padding: 1.3rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+            font-family: 'Poppins', sans-serif;
+        }
+
+            .submit-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .submit-button:hover::before {
+                left: 100%;
+            }
+
+            .submit-button:hover:not(:disabled) {
+                transform: translateY(-3px);
+                box-shadow: 0 15px 40px rgba(99, 102, 241, 0.6);
+            }
+
+            .submit-button:active:not(:disabled) {
+                transform: translateY(-1px);
+            }
+
+            .submit-button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .button-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .button-spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .submit-button.loading .button-spinner {
+            display: block;
+        }
+
+        .submit-button.loading .button-text {
+            display: none;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Back Link */
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+            .back-link a {
+                color: rgba(255, 255, 255, 0.6);
+                text-decoration: none;
+                font-size: 0.95rem;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+                .back-link a:hover {
+                    color: var(--primary);
+                    transform: translateX(-5px);
+                }
+
+        /* Notification Toast */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+            z-index: 10002;
+            transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.26, 0.64, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+            .toast-notification.show {
+                transform: translateX(0);
+            }
+
+            .toast-notification.error {
+                background: linear-gradient(135deg, var(--danger), #dc2626);
+                box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
+            }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .card-title {
+                font-size: 1.8rem;
+            }
+
+            .form-container {
+                padding: 2rem;
+            }
+
+            .amount-input {
+                font-size: 1.5rem;
+                padding-left: 3.5rem;
+            }
+
+            .currency-symbol {
+                font-size: 1.3rem;
+                left: 1rem;
+            }
+
+            .mpin-input {
+                font-size: 1.5rem;
+                letter-spacing: 1rem;
+                padding-left: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">
+                <i class="bi bi-send-fill"></i>
+            </div>
+        </div>
+        <div class="loading-text">Loading Transfer</div>
+        <div class="loading-subtext">Just a moment...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="transfer-card">
+            <!-- Card Header -->
+            <div class="card-header">
+                <div class="header-icon">
+                    <i class="bi bi-send-fill"></i>
+                </div>
+                <h2 class="card-title">Transfer Funds</h2>
+                <p class="card-subtitle">Send money instantly to any account</p>
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <!-- Error Alert -->
+                @if (ViewBag.Error != null)
+                {
+                    <div class="error-alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+
+                <form id="transferForm" asp-action="SendMoney" method="post">
+                    <!-- Receiver Phone (NO DASH) -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-phone-fill"></i>
+                            Receiver Mobile Number
+                            <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text"
+                                   name="receiverPhone"
+                                   id="receiverPhone"
+                                   class="form-input"
+                                   placeholder="03001234567"
+                                   maxlength="11"
+                                   required />
+                            <i class="bi bi-circle input-icon default" id="phoneIcon"></i>
+                        </div>
+                        <div class="helper-text">
+                            <i class="bi bi-info-circle"></i>
+                            Enter 11-digit mobile number (no dashes or spaces)
+                        </div>
+                        <div class="validation-message" id="phoneError"></div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-cash-stack"></i>
+                            Transfer Amount
+                            <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">Rs</span>
+                            <input type="number"
+                                   name="amount"
+                                   id="amount"
+                                   class="form-input amount-input"
+                                   placeholder="0.00"
+                                   min="1"
+                                   step="0.01"
+                                   required />
+                        </div>
+                        <div class="helper-text">
+                            <i class="bi bi-info-circle"></i>
+                            Minimum transfer amount: Rs. 1
+                        </div>
+                        <div class="validation-message" id="amountError"></div>
+                    </div>
+
+                    <!-- Transaction Summary -->
+                    <div class="transaction-summary" id="transactionSummary">
+                        <div class="summary-title">
+                            <i class="bi bi-receipt"></i>
+                            Transfer Summary
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-person"></i>
+                                Receiver:
+                            </span>
+                            <span class="summary-value" id="summaryReceiver">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-cash"></i>
+                                Amount:
+                            </span>
+                            <span class="summary-value" id="summaryAmount">Rs. 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-arrow-right-circle"></i>
+                                You'll Send:
+                            </span>
+                            <span class="summary-value highlight" id="summaryTotal">Rs. 0</span>
+                        </div>
+                    </div>
+
+                    <!-- MPIN -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            Enter Your MPIN
+                            <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="password"
+                                   name="mpin"
+                                   id="mpin"
+                                   class="form-input mpin-input"
+                                   placeholder="••••"
+                                   maxlength="4"
+                                   pattern="[0-9]{4}"
+                                   required />
+                        </div>
+                        <div class="helper-text">
+                            <i class="bi bi-shield-check"></i>
+                            Enter your 4-digit security PIN
+                        </div>
+                        <div class="validation-message" id="mpinError"></div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-button" id="submitBtn">
+                        <div class="button-content">
+                            <div class="button-spinner"></div>
+                            <span class="button-text">
+                                <i class="bi bi-send-check-fill"></i>
+                                Send Money Now
+                            </span>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- Back Link -->
+                <div class="back-link">
+                    <a asp-action="Index">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 25;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                const duration = Math.random() * 25 + 20;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.4 + 0.1;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Show notification
+        function showNotification(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification' + (isError ? ' error' : '');
+            toast.innerHTML = `<i class="bi bi-${isError ? 'x' : 'check'}-circle-fill"></i> ${message}`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Play sound - Only for important actions
+        function playSound(type = 'success') {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                if (type === 'success') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else if (type === 'error') {
+                    oscillator.frequency.value = 200;
+                    oscillator.type = 'sawtooth';
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else if (type === 'input') {
+                    oscillator.frequency.value = 600;
+                    gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                }
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return 'Rs. ' + parseFloat(amount).toLocaleString('en-PK', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Validate phone number (NO DASH FORMATTING)
+        function validatePhoneNumber() {
+            const input = document.getElementById('receiverPhone');
+            const value = input.value.replace(/\D/g, ''); // Get only digits
+            const icon = document.getElementById('phoneIcon');
+
+            if (value.length === 11 && value.startsWith('03')) {
+                input.classList.remove('error');
+                input.classList.add('success');
+                icon.className = 'bi bi-check-circle-fill input-icon success';
+                updateTransactionSummary();
+                return true;
+            } else if (value.length > 0) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                icon.className = 'bi bi-x-circle-fill input-icon error';
+                if (value.length === 11) {
+                    showNotification('Phone number must start with 03', true);
+                    playSound('error');
+                }
+                return false;
+            } else {
+                icon.className = 'bi bi-circle input-icon default';
+                return false;
+            }
+        }
+
+        // Validate amount
+        function validateAmount() {
+            const input = document.getElementById('amount');
+            const value = parseFloat(input.value);
+
+            if (value && value >= 1) {
+                input.classList.remove('error');
+                input.classList.add('success');
+                updateTransactionSummary();
+                return true;
+            } else if (input.value) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                showNotification('Minimum amount is Rs. 1', true);
+                playSound('error');
+                return false;
+            }
+            return false;
+        }
+
+        // Validate MPIN
+        function validateMPIN() {
+            const input = document.getElementById('mpin');
+            const value = input.value;
+
+            if (value.length === 4 && /^\d{4}$/.test(value)) {
+                input.classList.remove('error');
+                input.classList.add('success');
+                return true;
+            } else if (value.length > 0) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                return false;
+            }
+            return false;
+        }
+
+        // Update transaction summary (NO DASH)
+        function updateTransactionSummary() {
+            const phone = document.getElementById('receiverPhone').value.replace(/\D/g, '');
+            const amount = document.getElementById('amount').value;
+
+            if (phone.length === 11 && amount && parseFloat(amount) >= 1) {
+                // Show phone WITHOUT dash - plain format
+                document.getElementById('summaryReceiver').textContent = phone;
+                document.getElementById('summaryAmount').textContent = formatCurrency(amount);
+                document.getElementById('summaryTotal').textContent = formatCurrency(amount);
+                document.getElementById('transactionSummary').classList.add('show');
+            } else {
+                document.getElementById('transactionSummary').classList.remove('show');
+            }
+        }
+
+        // Validate form
+        function validateForm() {
+            const phoneValid = validatePhoneNumber();
+            const amountValid = validateAmount();
+            const mpinValid = validateMPIN();
+
+            if (!phoneValid) {
+                showNotification('Please enter a valid mobile number', true);
+                document.getElementById('receiverPhone').focus();
+                return false;
+            }
+
+            if (!amountValid) {
+                showNotification('Please enter a valid amount', true);
+                document.getElementById('amount').focus();
+                return false;
+            }
+
+            if (!mpinValid) {
+                showNotification('Please enter a valid 4-digit MPIN', true);
+                document.getElementById('mpin').focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                playSound('success');
+            }, 1500);
+
+            const phoneInput = document.getElementById('receiverPhone');
+            const amountInput = document.getElementById('amount');
+            const mpinInput = document.getElementById('mpin');
+
+            // Phone input - ONLY NUMBERS, NO DASH FORMATTING
+            phoneInput.addEventListener('input', function() {
+                // Remove all non-digits
+                const cleaned = this.value.replace(/\D/g, '');
+                // Limit to 11 digits
+                this.value = cleaned.substring(0, 11);
+                // Validate
+                validatePhoneNumber();
+            });
+
+            phoneInput.addEventListener('focus', () => playSound('input'));
+
+            phoneInput.addEventListener('blur', () => {
+                if (phoneInput.value) validatePhoneNumber();
+            });
+
+            // Amount input handling
+            amountInput.addEventListener('input', () => {
+                validateAmount();
+            });
+
+            amountInput.addEventListener('focus', () => playSound('input'));
+            amountInput.addEventListener('blur', () => {
+                if (amountInput.value) {
+                    const value = parseFloat(amountInput.value);
+                    if (value >= 1) {
+                        amountInput.value = value.toFixed(2);
+                        validateAmount();
+                    }
+                }
+            });
+
+            // MPIN input handling
+            mpinInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                validateMPIN();
+            });
+
+            mpinInput.addEventListener('focus', () => playSound('input'));
+
+            // Form submission - CRITICAL: Clean phone number before submit
+            document.getElementById('transferForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (!validateForm()) {
+                    playSound('error');
+                    return;
+                }
+
+                // CRITICAL: Ensure phone number is clean (no dashes/spaces)
+                const phoneInput = document.getElementById('receiverPhone');
+                const cleanPhone = phoneInput.value.replace(/\D/g, ''); // Remove ALL non-digits
+                phoneInput.value = cleanPhone; // Set clean value
+
+                console.log('Submitting phone:', cleanPhone); // Debug
+
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+
+                playSound('success');
+                showNotification('Processing your transfer...');
+
+                // Submit form
+                setTimeout(() => {
+                    this.submit();
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
